@@ -1,9 +1,11 @@
 import { BrandImage } from "@/components/media/BrandImage";
-import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
+import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { RESULTS, SHOW_RESULTS, type ResultCase } from "@/data/results";
 import { cn } from "@/lib/utils";
+
+import { ResultsCarousel } from "./ResultsCarousel";
 
 export function Results() {
   if (!SHOW_RESULTS || RESULTS.length === 0) return null;
@@ -32,18 +34,15 @@ export function Results() {
           />
         </div>
 
-        <RevealGroup
-          /* items-start: solo la card con la citazione e piu alta, le altre
-     si fermano sotto la foto invece di restare con un vuoto in fondo. */
-          className="mt-16 grid items-start gap-6 sm:mt-20 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5"
-          stagger={0.12}
-        >
-          {RESULTS.map((item) => (
-            <RevealItem key={item.id} as="figure">
-              <ResultCard result={item} />
-            </RevealItem>
-          ))}
-        </RevealGroup>
+        <Reveal className="mt-16 sm:mt-20">
+          <ResultsCarousel>
+            {RESULTS.map((item) => (
+              <figure key={item.id}>
+                <ResultCard result={item} />
+              </figure>
+            ))}
+          </ResultsCarousel>
+        </Reveal>
 
       </div>
     </Section>
@@ -66,7 +65,7 @@ function ResultCard({ result }: { result: ResultCase }) {
               <BrandImage
                 src={result.compositeImage as string}
                 alt=""
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 25vw"
                 className="h-full w-full scale-125 bg-transparent opacity-30 blur-2xl"
               />
             </div>
@@ -74,7 +73,7 @@ function ResultCard({ result }: { result: ResultCase }) {
               src={result.compositeImage as string}
               alt={result.alt}
               placeholderLabel="Confronto prima e dopo"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 640px) 80vw, (max-width: 1024px) 50vw, 25vw"
               contain
               className="absolute inset-0 h-full w-full bg-transparent"
             />

@@ -66,4 +66,9 @@ export const RESULTS: ResultCase[] = [
     compositeImage: IMAGES.risultato03,
     alt: "Confronto prima e dopo di un'allieva seguita nel percorso di coaching",
   },
+  {
+    id: "percorso-04",
+    compositeImage: IMAGES.risultato04,
+    alt: "Confronto prima e dopo del busto di un allievo seguito nel percorso di coaching",
+  },
 ];

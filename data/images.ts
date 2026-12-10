@@ -43,6 +43,7 @@ export const IMAGES = {
   risultato01: "/immagini/risultato-01.jpg",
   risultato02: "/immagini/risultato-02.jpg",
   risultato03: "/immagini/risultato-03.jpg",
+  risultato04: "/immagini/risultato-04.jpg",
 } as const;
 
 export type ImageKey = keyof typeof IMAGES;
