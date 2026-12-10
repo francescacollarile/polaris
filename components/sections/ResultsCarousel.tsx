@@ -15,6 +15,8 @@ export function ResultsCarousel({ children }: { children: ReactNode }) {
   const [canNext, setCanNext] = useState(false);
   // Le frecce stanno a metà della foto, non della card: la card con la
   // citazione è più alta e sposterebbe il centro verso il basso.
+  const [active, setActive] = useState(0);
+  const count = Children.count(children);
   const [arrowTop, setArrowTop] = useState<number | null>(null);
 
   const update = useCallback(() => {
@@ -24,8 +26,13 @@ export function ResultsCarousel({ children }: { children: ReactNode }) {
     setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
     const first = el.firstElementChild as HTMLElement | null;
     // foto in 4:5 → metà altezza = larghezza × 0,625, più il padding sopra
+    if (first) {
+      const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      setActive(atEnd ? count - 1 : Math.round(el.scrollLeft / (first.offsetWidth + gap)));
+    }
     if (first) setArrowTop(first.offsetTop + first.offsetWidth * 0.625);
-  }, []);
+  }, [count]);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -63,6 +70,32 @@ export function ResultsCarousel({ children }: { children: ReactNode }) {
           </li>
         ))}
       </ul>
+
+      {/* Solo telefono: invito a scorrere + puntini di posizione. L'invito
+          sparisce appena si e scorso la prima volta. */}
+      <div className="mt-4 flex items-center justify-between md:hidden">
+        <div className="flex gap-2" aria-hidden="true">
+          {Array.from({ length: count }, (_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "h-1.5 rounded-full transition-all duration-300",
+                i === active ? "w-6 bg-gold-300" : "w-1.5 bg-ash/40",
+              )}
+            />
+          ))}
+        </div>
+        <p
+          aria-hidden="true"
+          className={cn(
+            "flex items-center gap-1.5 text-[0.66rem] font-semibold uppercase tracking-[0.2em] text-gold-200 transition-opacity duration-500",
+            canPrev && "opacity-0",
+          )}
+        >
+          Scorri
+          <ChevronRight className="animate-nudge h-4 w-4" aria-hidden="true" />
+        </p>
+      </div>
 
       {arrowTop !== null && (
         <>

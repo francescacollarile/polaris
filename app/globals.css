@@ -412,12 +412,27 @@
   animation: polaris-marquee 46s linear infinite;
 }
 
+/* Spinta laterale della freccia "scorri" nel carosello risultati */
+@keyframes polaris-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+.animate-nudge {
+  animation: polaris-nudge 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-drift,
   .animate-twinkle,
   .animate-orbit-slow,
   .animate-orbit-slower,
-  .animate-marquee {
+  .animate-marquee,
+  .animate-nudge {
     animation: none !important;
   }
 }
