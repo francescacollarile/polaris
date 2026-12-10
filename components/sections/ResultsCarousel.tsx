@@ -13,12 +13,18 @@ export function ResultsCarousel({ children }: { children: ReactNode }) {
   const trackRef = useRef<HTMLUListElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
+  // Le frecce stanno a metà della foto, non della card: la card con la
+  // citazione è più alta e sposterebbe il centro verso il basso.
+  const [arrowTop, setArrowTop] = useState<number | null>(null);
 
   const update = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
     setCanPrev(el.scrollLeft > 4);
     setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    const first = el.firstElementChild as HTMLElement | null;
+    // foto in 4:5 → metà altezza = larghezza × 0,625, più il padding sopra
+    if (first) setArrowTop(first.offsetTop + first.offsetWidth * 0.625);
   }, []);
 
   useEffect(() => {
@@ -42,8 +48,10 @@ export function ResultsCarousel({ children }: { children: ReactNode }) {
     el.scrollBy({ left: dir * (first.offsetWidth + gap), behavior: "smooth" });
   };
 
+  // Da PC la fila lascia ai lati uno spazio per le frecce, così stanno
+  // accanto alle foto e non sopra.
   return (
-    <div className="relative">
+    <div className="relative md:px-16">
       <ul
         ref={trackRef}
         aria-label="Risultati degli allievi"
@@ -56,14 +64,28 @@ export function ResultsCarousel({ children }: { children: ReactNode }) {
         ))}
       </ul>
 
-      <div className="mt-6 hidden justify-end gap-3 md:flex">
-        <ArrowButton label="Risultato precedente" disabled={!canPrev} onClick={() => step(-1)}>
-          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-        </ArrowButton>
-        <ArrowButton label="Risultato successivo" disabled={!canNext} onClick={() => step(1)}>
-          <ChevronRight className="h-5 w-5" aria-hidden="true" />
-        </ArrowButton>
-      </div>
+      {arrowTop !== null && (
+        <>
+          <ArrowButton
+            label="Risultato precedente"
+            disabled={!canPrev}
+            onClick={() => step(-1)}
+            className="left-0"
+            top={arrowTop}
+          >
+            <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+          </ArrowButton>
+          <ArrowButton
+            label="Risultato successivo"
+            disabled={!canNext}
+            onClick={() => step(1)}
+            className="right-0"
+            top={arrowTop}
+          >
+            <ChevronRight className="h-6 w-6" aria-hidden="true" />
+          </ArrowButton>
+        </>
+      )}
     </div>
   );
 }
@@ -72,11 +94,15 @@ function ArrowButton({
   label,
   disabled,
   onClick,
+  className,
+  top,
   children,
 }: {
   label: string;
   disabled: boolean;
   onClick: () => void;
+  className: string;
+  top: number;
   children: ReactNode;
 }) {
   return (
@@ -85,10 +111,14 @@ function ArrowButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
+      style={{ top }}
       className={cn(
-        "grid h-12 w-12 place-items-center rounded-full border border-hairline-strong bg-ink-950/70 text-cream backdrop-blur-sm transition-colors duration-300",
+        // Solo da PC (md in su): su telefono si sfoglia col dito.
+        "absolute z-10 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full border border-hairline-strong bg-ink-950/85 text-cream shadow-[0_8px_30px_rgba(0,0,0,0.5)] backdrop-blur-sm transition-[opacity,border-color,color] duration-300 md:grid",
         "hover:border-gold-600/60 hover:text-gold-200",
-        "disabled:cursor-default disabled:opacity-30 disabled:hover:border-hairline-strong disabled:hover:text-cream",
+        // A inizio/fine fila la freccia di quel lato sparisce.
+        "disabled:pointer-events-none disabled:opacity-0",
+        className,
       )}
     >
       {children}
